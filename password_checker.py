@@ -1,88 +1,64 @@
-import re
-import getpass
-
-# A few very common passwords that should always be rejected
-COMMON_PASSWORDS = {
-    "password", "123456", "12345678", "qwerty", "abc123",
-    "password1", "iloveyou", "admin", "welcome", "letmein",
-}
+import string
 
 
-def evaluate_password(password: str) -> dict:
-    """Check a password and return its score, rating and feedback."""
+def check_password(password):
     score = 0
     feedback = []
 
-    # 1. Length
+    # Length
     if len(password) >= 12:
         score += 2
     elif len(password) >= 8:
         score += 1
-        feedback.append("Use 12 or more characters for better security.")
+        feedback.append("Use 12 or more characters.")
     else:
         feedback.append("Password is too short. Use at least 8 characters.")
 
-    # 2. Lowercase letters
-    if re.search(r"[a-z]", password):
+    # Lowercase
+    if any(c.islower() for c in password):
         score += 1
     else:
         feedback.append("Add lowercase letters (a-z).")
 
-    # 3. Uppercase letters
-    if re.search(r"[A-Z]", password):
+    # Uppercase
+    if any(c.isupper() for c in password):
         score += 1
     else:
         feedback.append("Add uppercase letters (A-Z).")
 
-    # 4. Numbers
-    if re.search(r"\d", password):
+    # Numbers
+    if any(c.isdigit() for c in password):
         score += 1
     else:
         feedback.append("Add numbers (0-9).")
 
-    # 5. Special characters
-    if re.search(r"[^A-Za-z0-9]", password):
+    # Special characters
+    if any(c in string.punctuation for c in password):
         score += 1
     else:
-        feedback.append("Add special characters (e.g. ! @ # $ % &).")
+        feedback.append("Add special characters (! @ # $ % &).")
 
-    # 6. Common passwords and repeated characters
-    if password.lower() in COMMON_PASSWORDS:
-        score = 0
-        feedback.append("This is a very common password. Avoid it!")
-    if re.search(r"(.)\1{2,}", password):
-        score -= 1
-        feedback.append("Avoid repeating the same character 3+ times (e.g. 'aaa').")
-
-    score = max(score, 0)
-
-    # Classification (max score = 6)
+    # Classification
     if score <= 2:
-        rating = "Weak"
+        strength = "Weak"
     elif score <= 4:
-        rating = "Medium"
+        strength = "Medium"
     elif score == 5:
-        rating = "Strong"
+        strength = "Strong"
     else:
-        rating = "Very Strong"
+        strength = "Very Strong"
 
-    if not feedback:
-        feedback.append("Great job! Your password follows all best practices.")
-
-    return {"score": score, "rating": rating, "feedback": feedback}
+    return score, strength, feedback
 
 
-def main():
-    print("=== Password Strength Checker ===")
-    password = getpass.getpass("Enter a password (hidden while typing): ")
+password = input("Enter your password: ")
+score, strength, feedback = check_password(password)
 
-    result = evaluate_password(password)
+print("\nStrength:", strength, f"({score}/6)")
 
-    print(f"\nStrength : {result['rating']} ({result['score']}/6)")
-    print("Feedback :")
-    for tip in result["feedback"]:
-        print(f"  - {tip}")
-
-
-if __name__ == "__main__":
-    main()
+if feedback:
+    print("How to improve:")
+    for tip in feedback:
+        print("-", tip)
+else:
+    print("Great! Your password is secure.")
