@@ -1,1 +1,1 @@
-# password-strength-checker
+python password_checker.py
